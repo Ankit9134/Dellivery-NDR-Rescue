@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Build output (static is committed for deployment)
+# static/
+
+# Misc
+*.log
+.DS_Store
