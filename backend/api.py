@@ -37,7 +37,7 @@ app = FastAPI(title="Dellivery NDR Rescue API")
 
 @app.on_event("startup")
 def seed_demo_conversations():
-    """Load first 20 NDRs from ndr_events.jsonl as demo conversations."""
+    """Load first 40 NDRs from ndr_events.jsonl as demo conversations."""
     # look for file relative to project root (one level up from backend/)
     root = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
     jsonl = os.path.join(root, "ndr_events.jsonl")
@@ -341,4 +341,4 @@ def serve_console():
     index = os.path.join(STATIC_DIR, "index.html")
     if os.path.exists(index):
         return FileResponse(index)
-    return {"message": "Dellivery NDR Rescue API", "docs": "/docs"}
+    return {"message": "Dellivery NDR Rescue API", "docs": "/docs", "health": "/health"}
