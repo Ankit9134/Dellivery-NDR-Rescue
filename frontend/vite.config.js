@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:8000',
+      '/api': 'https://dellivery-ndr-rescue-t44n.onrender.com/',
     },
   },
   build: {
