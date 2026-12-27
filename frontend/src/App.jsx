@@ -1,3 +1,4 @@
+import axios from 'axios'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   Truck, TrendingUp, RefreshCw, Inbox, CheckCircle, Clock,
@@ -91,6 +92,8 @@ function Message({ msg }) {
   )
 }
 
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '' })
+
 // ── Main App ──────────────────────────────────────────────────────────────────
 export default function App() {
   const [metrics, setMetrics] = useState({})
@@ -104,23 +107,23 @@ export default function App() {
 
   const loadMetrics = useCallback(async () => {
     try {
-      const r = await fetch('/api/metrics')
-      setMetrics(await r.json())
+      const { data } = await api.get('/api/metrics')
+      setMetrics(data)
     } catch (e) { console.error(e) }
   }, [])
 
   const loadConvs = useCallback(async () => {
     try {
-      const r = await fetch(`/api/conversations?status=${filter}&limit=200`)
-      setConvs(await r.json())
+      const { data } = await api.get('/api/conversations', { params: { status: filter, limit: 200 } })
+      setConvs(data)
     } catch (e) { console.error(e) }
   }, [filter])
 
   const openConv = useCallback(async (id) => {
     setActiveId(id)
     try {
-      const r = await fetch(`/api/conversations/${id}`)
-      setActiveConv(await r.json())
+      const { data } = await api.get(`/api/conversations/${id}`)
+      setActiveConv(data)
     } catch (e) { console.error(e) }
   }, [])
 
@@ -129,11 +132,7 @@ export default function App() {
     if (!text || !activeId) return
     setInputText('')
     try {
-      await fetch(`/api/conversations/${activeId}/takeover`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      })
+      await api.post(`/api/conversations/${activeId}/takeover`, { text })
       await openConv(activeId)
       await loadMetrics()
     } catch (e) { console.error(e) }
