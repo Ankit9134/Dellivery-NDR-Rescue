@@ -31,13 +31,21 @@ import config
 import tms_client as tms
 import agent
 import poller
+import database as db
 
 app = FastAPI(title="Dellivery NDR Rescue API")
 
 
 @app.on_event("startup")
 def seed_demo_conversations():
-    """Load first 40 NDRs from ndr_events.jsonl as demo conversations."""
+    # Init DB + load persisted conversations
+    db.init_db()
+    persisted = db.load_all()
+    if persisted:
+        poller.conversations.update(persisted)
+        return  # skip seeding if DB already has data
+
+    """Load first 20 NDRs from ndr_events.jsonl as demo conversations."""
     # look for file relative to project root (one level up from backend/)
     root = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
     jsonl = os.path.join(root, "ndr_events.jsonl")
@@ -74,6 +82,7 @@ def seed_demo_conversations():
                 "reminder_sent": False,
                 "total_tokens": 0,
             }
+            db.save(conv_id, poller.conversations[conv_id])
 
 app.add_middleware(
     CORSMiddleware,
@@ -165,6 +174,7 @@ def start_eval_conversation(req: StartConvRequest):
                 "total_tokens": 0,
                 "tms_api_key": req.tms_api_key,
             }
+            db.save(conv_id, poller.conversations[conv_id])
 
     # Generate opening message
     result = agent.next_turn(ndr, [], None)

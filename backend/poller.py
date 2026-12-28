@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import config
 import tms_client as tms
 import agent
+import database as db
 
 # conv_id -> {ndr, history, status, resolved_at, action_taken, cost_tokens}
 conversations: dict[str, dict] = {}
@@ -24,16 +25,18 @@ def _start_conversation(ndr: dict):
     with _lock:
         if conv_id in conversations:
             return
-        conversations[conv_id] = {
+        data = {
             "ndr": ndr,
             "history": [],
-            "status": "open",       # open | resolved | handed | opted_out
+            "status": "open",
             "action_taken": None,
             "started_at": _now_iso(),
             "resolved_at": None,
             "reminder_sent": False,
             "total_tokens": 0,
         }
+        conversations[conv_id] = data
+        db.save(conv_id, data)
     _drive_conversation(conv_id, customer_msg=None)
 
 
@@ -58,6 +61,7 @@ def _drive_conversation(conv_id: str, customer_msg: str | None):
         if customer_msg is not None:
             conversations[conv_id]["history"].append({"role": "user", "content": customer_msg})
         conversations[conv_id]["history"].append({"role": "assistant", "content": msg})
+        db.save(conv_id, conversations[conv_id])
 
     print(f"[{conv_id}] Agent: {msg}")
 
@@ -83,6 +87,7 @@ def _resolve(conv_id: str, action: str, params: dict):
         conversations[conv_id]["status"] = status_map.get(action, "handed")
         conversations[conv_id]["action_taken"] = action
         conversations[conv_id]["resolved_at"] = _now_iso()
+        db.save(conv_id, conversations[conv_id])
 
     print(f"[{conv_id}] Action={action} success={success} detail={detail}")
 
