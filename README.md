@@ -11,7 +11,6 @@ Pilot system to rescue failed COD deliveries (NDRs) via automated multilingual c
 │   ├── tms_client.py # TMS API client (retry, rate-limit, idempotency)
 │   ├── poller.py     # NDR poller + conversation orchestrator
 │   ├── eval.py       # Eval harness (300 sample conversations)
-│   ├── dashboard.py  # Streamlit ops console (alternative)
 │   ├── config.py     # Settings
 │   ├── main.py       # CLI entrypoint
 │   ├── requirements.txt
