@@ -246,7 +246,7 @@ def send_eval_message(conversation_id: str, req: MessageRequest):
 # ── Ops console API ───────────────────────────────────────────────────────────
 
 @app.get("/api/conversations")
-def list_conversations(status: str = "all", limit: int = 100):
+def list_conversations(status: str = "all", limit: int = 10000):
     convs = list(poller.conversations.values())
     if status != "all":
         convs = [c for c in convs if c["status"] == status]
