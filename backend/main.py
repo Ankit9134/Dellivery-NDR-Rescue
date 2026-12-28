@@ -43,5 +43,5 @@ def poll():
 
 
 if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "dashboard"
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "api"
     {"setup": setup, "api": api_server, "eval": eval_run, "poll": poll}.get(cmd, api_server)()
