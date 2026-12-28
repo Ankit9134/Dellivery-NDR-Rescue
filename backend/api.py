@@ -45,7 +45,7 @@ def seed_demo_conversations():
         poller.conversations.update(persisted)
         return  # skip seeding if DB already has data
 
-    """Load first 20 NDRs from ndr_events.jsonl as demo conversations."""
+    """Load all NDRs from ndr_events.jsonl as demo conversations."""
     # look for file relative to project root (one level up from backend/)
     root = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
     jsonl = os.path.join(root, "ndr_events.jsonl")
@@ -56,8 +56,6 @@ def seed_demo_conversations():
     actions  = [None,   None,   "reattempt", "hand_to_ops", "opt_out", None, "address_update", None]
     with open(jsonl, encoding="utf-8") as f:
         for i, line in enumerate(f):
-            if i >= 20:
-                break
             try:
                 ndr = json.loads(line)
             except Exception:
