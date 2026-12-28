@@ -4,7 +4,7 @@ import {
   Truck, TrendingUp, RefreshCw, Inbox, CheckCircle, Clock,
   User, BellOff, Timer, Layers, Search, Package, Building2,
   MapPin, Banknote, AlertCircle, PhoneMissed, XCircle, UserX,
-  MessageCircle, Bot, Send, Lock, Check, MessageSquare
+  MessageCircle, Bot, Send, Lock, Check, MessageSquare, Menu, X
 } from 'lucide-react'
 import './App.css'
 
@@ -103,6 +103,7 @@ export default function App() {
   const [activeId, setActiveId] = useState(null)
   const [activeConv, setActiveConv] = useState(null)
   const [inputText, setInputText] = useState('')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const msgAreaRef = useRef(null)
 
   const loadMetrics = useCallback(async () => {
@@ -121,6 +122,7 @@ export default function App() {
 
   const openConv = useCallback(async (id) => {
     setActiveId(id)
+    setSidebarOpen(false)
     try {
       const { data } = await api.get(`/api/conversations/${id}`)
       setActiveConv(data)
@@ -169,6 +171,9 @@ export default function App() {
     <>
       {/* Header */}
       <header>
+        <button className="menu-btn" onClick={() => setSidebarOpen(o => !o)}>
+          {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
         <div className="logo">
           <Truck size={20} color="#00d4aa" />
           <h1>Dellivery NDR Rescue</h1>
@@ -187,7 +192,7 @@ export default function App() {
 
       <div className="layout">
         {/* Sidebar */}
-        <div className="sidebar">
+        <div className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
           {/* Metrics */}
           <div className="metrics">
             <MetricCard val={metrics.total}                icon={Inbox}        label="Total"     />
