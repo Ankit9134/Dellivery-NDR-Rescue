@@ -184,6 +184,7 @@ def start_eval_conversation(req: StartConvRequest):
         poller.conversations[conv_id]["history"].append(
             {"role": "assistant", "content": msg}
         )
+        db.save(conv_id, poller.conversations[conv_id])
 
     return {
         "conversation_id": conv_id,
@@ -226,6 +227,7 @@ def send_eval_message(conversation_id: str, req: MessageRequest):
         poller.conversations[conversation_id]["history"].append(
             {"role": "assistant", "content": msg}
         )
+        db.save(conversation_id, poller.conversations[conversation_id])
 
     # Execute TMS write-back if action decided
     if action:

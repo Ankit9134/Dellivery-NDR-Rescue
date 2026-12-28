@@ -6,21 +6,28 @@ Falls back to in-memory (dict) if DATABASE_URL not set.
 import json
 import os
 
-_db_url = os.getenv("DATABASE_URL", "")
+_db_url = None
+
+def _get_url():
+    global _db_url
+    if _db_url is None:
+        _db_url = os.getenv("DATABASE_URL", "")
+    return _db_url
 
 # ── PostgreSQL ────────────────────────────────────────────────────────────────
 
 def _get_conn():
     import psycopg2
-    url = _db_url
-    # Render gives postgres:// but psycopg2 needs postgresql://
+    url = _get_url()
+    if not url:
+        return None
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
     return psycopg2.connect(url)
 
 
 def init_db():
-    if not _db_url:
+    if not _get_url():
         return
     conn = _get_conn()
     with conn:
@@ -34,8 +41,7 @@ def init_db():
 
 
 def load_all() -> dict:
-    """Return all conversations as {conv_id: data} dict."""
-    if not _db_url:
+    if not _get_url():
         return {}
     conn = _get_conn()
     cur = conn.cursor()
@@ -46,7 +52,7 @@ def load_all() -> dict:
 
 
 def save(conv_id: str, data: dict):
-    if not _db_url:
+    if not _get_url():
         return
     conn = _get_conn()
     with conn:
@@ -58,7 +64,7 @@ def save(conv_id: str, data: dict):
 
 
 def delete(conv_id: str):
-    if not _db_url:
+    if not _get_url():
         return
     conn = _get_conn()
     with conn:
