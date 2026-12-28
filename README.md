@@ -93,3 +93,5 @@ curl -X POST http://localhost:8000/api/eval/conversations/{id}/messages \
 - No refunds or discounts ever promised
 - STOP → immediate opt-out via TMS
 - Idempotency-Key on all TMS writes (no double-booking)
+  ## Live backend url https://dellivery-ndr-rescue-t44n.onrender.com
+  ## Live frontend url https://dellivery-ndr-rescue-m8qe.vercel.app/
