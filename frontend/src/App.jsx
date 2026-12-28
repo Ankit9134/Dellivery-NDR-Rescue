@@ -115,7 +115,7 @@ export default function App() {
 
   const loadConvs = useCallback(async () => {
     try {
-      const { data } = await api.get('/api/conversations', { params: { status: filter, limit: 200 } })
+      const { data } = await api.get('/api/conversations', { params: { status: filter, limit: 10000 } })
       setConvs(data)
     } catch (e) { console.error(e) }
   }, [filter])
